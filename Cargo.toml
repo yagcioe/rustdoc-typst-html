@@ -1,0 +1,22 @@
+[package]
+name = "rustdoc-typst"
+description = "Write Typst math in Rust doc comments and get static MathML in rustdoc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["typst", "rustdoc", "math", "mathml", "documentation"]
+categories = ["development-tools::procedural-macro-helpers", "visualization"]
+# `typst-doc/` is git-ignored but has to be part of the published crate.
+include = ["/src", "/typst-doc", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1.0.113"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+quote = "1.0.47"
+sha2 = "0.11.0"
+syn = { version = "3.0.12", default-features = false, features = ["parsing", "printing", "proc-macro"] }
