@@ -1,0 +1,12 @@
+[package]
+name = "doc-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Test input for the integration tests"
+publish = false
+
+[dependencies]
+rustdoc-typst = { path = "../.." }
+
+[workspace]
