@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: "0.15.1"
+      - run: rustup toolchain install stable --profile minimal
+      # No cache of `target`: Cargo would not run the macros again.
+      - run: cargo +stable doc --no-deps
+      # This crate may have no formulas of its own, so `typst-doc/` may be absent.
+      - run: cargo +stable package --list --allow-dirty
+      - run: cargo +stable publish --allow-dirty
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
