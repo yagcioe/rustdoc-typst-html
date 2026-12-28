@@ -26,19 +26,14 @@ type EditFn<'a> = dyn FnMut(&str) -> Result<Vec<Edit>, EditError> + 'a;
 /// Consecutive `#[doc = "..."]` attributes form one doc comment; their values are joined
 /// with `\n`. Attributes that no edit touches keep their tokens and spans. Errors point to
 /// the attribute that contains the offset.
-pub fn rewrite(
-    item: TokenStream,
-    edit: &mut dyn FnMut(&str) -> Result<Vec<Edit>, EditError>,
-) -> syn::Result<TokenStream> {
+pub fn rewrite(item: TokenStream, edit: &mut EditFn) -> syn::Result<TokenStream> {
     let mut errors = Vec::new();
     let (tokens, _) = walk(item, edit, &mut errors);
-    match errors.into_iter().reduce(|mut all, error| {
+    let combined = errors.into_iter().reduce(|mut all, error| {
         all.combine(error);
         all
-    }) {
-        Some(error) => Err(error),
-        None => Ok(tokens),
-    }
+    });
+    combined.map_or(Ok(tokens), Err)
 }
 
 struct Attribute {

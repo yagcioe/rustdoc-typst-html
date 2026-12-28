@@ -184,11 +184,8 @@ mod tests {
     fn miss_without_typst_explains_what_to_do() {
         let dir = TempDir::new("missing");
         let error = run(MISSING, "$x$", &dir.0).unwrap_err();
-        for part in ["typst-doc", "was not found", "Install", "`TYPST`"] {
-            assert!(
-                error.to_lowercase().contains(&part.to_lowercase()),
-                "{error}"
-            );
+        for part in ["typst-doc", "was not found", "install", "`TYPST`"] {
+            assert!(error.contains(part), "{error}");
         }
         assert!(dir.files().is_empty());
     }

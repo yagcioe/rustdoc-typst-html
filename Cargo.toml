@@ -7,8 +7,14 @@ rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["typst", "rustdoc", "math", "mathml", "documentation"]
-categories = ["development-tools::procedural-macro-helpers", "visualization"]
-include = ["/src", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+categories = ["development-tools", "mathematics", "formular", "docs", "typst"]
+include = [
+    "/src",
+    "/tests/data",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
 
 [lib]
 proc-macro = true
@@ -18,4 +24,8 @@ proc-macro2 = "1.0.113"
 pulldown-cmark = { version = "0.13.6", default-features = false }
 quote = "1.0.47"
 sha2 = "0.11.0"
-syn = { version = "3.0.12", default-features = false, features = ["parsing", "printing", "proc-macro"] }
+syn = { version = "3.0.12", default-features = false, features = [
+    "parsing",
+    "printing",
+    "proc-macro",
+] }

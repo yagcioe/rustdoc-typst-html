@@ -22,15 +22,11 @@ pub fn circle_area(r: f64) -> f64 {
 
 1. Install Typst 0.15 (see the [installation instructions](https://github.com/typst/typst#installation))
    and check it with `typst --version`.
-2. Add the dependency. rustdoc-typst is not on crates.io yet, so point to a local
-   checkout:
+2. Add the dependency (Rust 1.85 or newer):
 
-   ```toml
-   [dependencies]
-   rustdoc-typst = { path = "../rustdoc-typst" }
+   ```sh
+   cargo add rustdoc-typst
    ```
-
-   To publish your own crate, the dependency needs a version from a registry.
 
 3. Put this attribute above the doc comment of each item that contains formulas:
 
@@ -177,5 +173,6 @@ wherever new formulas are rendered.
 
 ## License
 
-Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or
-the [MIT license](LICENSE-MIT), at your option.
+Licensed under either of the
+[Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) or the
+[MIT license](https://opensource.org/license/mit), at your option.

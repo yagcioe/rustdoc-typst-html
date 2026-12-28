@@ -237,23 +237,8 @@ fn fails_without_typst_and_stored_files() {
     let output = fixture.doc(Some(NO_TYPST));
     assert_failure(&output);
 
-    // The names of the crates and of the macros do not count as a mention.
-    let mut message = stderr(&output);
-    for name in [
-        "rustdoc-typst",
-        "rustdoc_typst",
-        "typst_doc",
-        "typst_render",
-        "typst-doc",
-        "typst!",
-    ] {
-        message = message.replace(name, "");
-    }
-    assert!(
-        message.to_lowercase().contains("typst"),
-        "the error does not mention typst:\n{}",
-        stderr(&output),
-    );
+    let message = stderr(&output);
+    assert!(message.contains("`typst` was not found"), "{message}");
     fixture.remove();
 }
 
@@ -264,14 +249,14 @@ fn reports_invalid_formula_at_its_line() {
         "\n",
         "/// Broken.\n",
         "///\n",
-        "/// Before `$nichtda + 1$` after.\n",
+        "/// Before `$missing + 1$` after.\n",
         "#[rustdoc_typst::typst_doc]\n",
         "pub fn broken() {}\n",
     ));
     let lib = fs::read_to_string(fixture.dir.join("src/lib.rs")).unwrap();
     let line = 1 + lib
         .lines()
-        .position(|line| line.contains("nichtda"))
+        .position(|line| line.contains("$missing"))
         .unwrap();
 
     let output = fixture.doc(None);
