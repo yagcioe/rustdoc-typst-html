@@ -30,7 +30,10 @@ fn render_with(program: &OsStr, source: &str, cache_dir: &Path) -> Result<String
     }
     let html = compile(program, &source)?;
     if let Err(error) = store(&path, &html) {
-        eprintln!("rustdoc-typst: could not store {}: {error}", path.display());
+        eprintln!(
+            "rustdoc-typst-html: could not store {}: {error}",
+            path.display()
+        );
     }
     Ok(html)
 }
@@ -65,7 +68,7 @@ fn compile(program: &OsStr, source: &str) -> Result<String, String> {
         .spawn()
         .map_err(|error| match error.kind() {
             io::ErrorKind::NotFound => format!(
-                "this formula is not in `typst-doc` and `typst` was not found (tried `{name}`); \
+                "this Typst code is not in `typst-doc` and `typst` was not found (tried `{name}`); \
                  install Typst or set `TYPST` to its path, or include the `typst-doc` directory"
             ),
             _ => fail(error),
@@ -135,14 +138,16 @@ mod tests {
 
     use super::*;
 
-    const MISSING: &str = "rustdoc-typst-no-such-program";
+    const MISSING: &str = "rustdoc-typst-html-no-such-program";
 
     struct TempDir(PathBuf);
 
     impl TempDir {
         fn new(name: &str) -> Self {
-            let dir =
-                std::env::temp_dir().join(format!("rustdoc-typst-render-{}-{name}", process::id()));
+            let dir = std::env::temp_dir().join(format!(
+                "rustdoc-typst-html-render-{}-{name}",
+                process::id()
+            ));
             let _ = fs::remove_dir_all(&dir);
             fs::create_dir_all(&dir).unwrap();
             Self(dir)

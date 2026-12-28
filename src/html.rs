@@ -21,7 +21,10 @@ pub fn extract(typst_html: &str, kind: Kind) -> Result<Fragment, String> {
         .0
         .trim();
     if body.is_empty() {
-        return Err("Typst produced no output for this formula".to_owned());
+        return Err(
+            "Typst produced no visible output; shapes and other graphics need `#html.frame(..)`"
+                .to_owned(),
+        );
     }
     let html = match kind {
         Kind::Inline => escape(unwrap_paragraph(body)),
@@ -66,9 +69,15 @@ fn escape(html: &str) -> String {
     let mut out = String::with_capacity(html.len());
     // `Some` while inside a tag, holding the quote of the current attribute value.
     let mut tag: Option<Option<char>> = None;
+    let mut preformatted = false;
     let mut chars = html.char_indices();
     while let Some((i, c)) = chars.next() {
-        let c = if matches!(c, '\n' | '\r') { ' ' } else { c };
+        let line_break = matches!(c, '\n' | '\r');
+        if line_break && preformatted && tag.is_none() {
+            out.push_str("&#10;");
+            continue;
+        }
+        let c = if line_break { ' ' } else { c };
         if let Some(quote) = &mut tag {
             match (*quote, c) {
                 (None, '>') => tag = None,
@@ -84,6 +93,11 @@ fn escape(html: &str) -> String {
         }
         match c {
             '<' => {
+                if html[i..].starts_with("<pre") {
+                    preformatted = true;
+                } else if html[i..].starts_with("</pre") {
+                    preformatted = false;
+                }
                 tag = Some(None);
                 out.push(c);
             }
@@ -233,6 +247,15 @@ mod tests {
         assert_eq!(
             extract(data, Kind::Inline).unwrap().html,
             "<a title=\"x&#124;y  -> *z* \" data-a='>\"'>&lt;&#60;&amp; a&gt;b c&#124;</a>"
+        );
+    }
+
+    #[test]
+    fn keeps_line_breaks_in_preformatted_text() {
+        let data = "<body><pre\nid=\"a\">x\n  y\n\nz</pre>\n<p>a\nb</p></body>";
+        assert_eq!(
+            extract(data, Kind::Inline).unwrap().html,
+            "<pre id=\"a\">x&#10;  y&#10;&#10;z</pre> <p>a b</p>"
         );
     }
 

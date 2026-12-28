@@ -1,4 +1,4 @@
-//! Finds Typst formulas in Markdown.
+//! Finds Typst code in Markdown.
 
 use std::ops::Range;
 
@@ -11,17 +11,17 @@ pub enum Kind {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Formula {
+pub struct Snippet {
     /// Byte range of the whole construct: the code span with its backticks, or the
     /// code block from its opening to its closing fence, without a trailing newline.
     pub range: Range<usize>,
-    /// Typst markup. Includes the dollar signs of inline formulas.
+    /// Typst markup. Includes the dollar signs of inline snippets.
     pub source: String,
     pub kind: Kind,
 }
 
-/// Returns all formulas in the order in which they occur. Ranges do not overlap.
-pub fn find(markdown: &str) -> Vec<Formula> {
+/// Returns all snippets in the order in which they occur. Ranges do not overlap.
+pub fn find(markdown: &str) -> Vec<Snippet> {
     let text = Unindented::new(markdown);
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
@@ -29,8 +29,8 @@ pub fn find(markdown: &str) -> Vec<Formula> {
         | Options::ENABLE_TASKLISTS
         | Options::ENABLE_SMART_PUNCTUATION;
 
-    let mut formulas = Vec::new();
-    let mut block: Option<Formula> = None;
+    let mut snippets = Vec::new();
+    let mut block: Option<Snippet> = None;
     // HTML cannot be put into the alt text of an image.
     let mut images = 0;
     for (event, range) in Parser::new_ext(&text.text, options).into_offset_iter() {
@@ -38,14 +38,14 @@ pub fn find(markdown: &str) -> Vec<Formula> {
             Event::Start(Tag::Image { .. }) => images += 1,
             Event::End(TagEnd::Image) => images -= 1,
             Event::Code(code) if images == 0 && is_inline_formula(&code) => {
-                formulas.push(Formula {
+                snippets.push(Snippet {
                     range: text.original(range),
                     source: code.into_string(),
                     kind: Kind::Inline,
                 });
             }
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) if is_typst(&info) => {
-                block = Some(Formula {
+                block = Some(Snippet {
                     range: text.original(range),
                     source: String::new(),
                     kind: Kind::Block,
@@ -57,12 +57,12 @@ pub fn find(markdown: &str) -> Vec<Formula> {
                 }
             }
             Event::End(TagEnd::CodeBlock) => {
-                formulas.extend(block.take().filter(|b| !b.source.trim().is_empty()));
+                snippets.extend(block.take().filter(|b| !b.source.trim().is_empty()));
             }
             _ => {}
         }
     }
-    formulas
+    snippets
 }
 
 fn is_inline_formula(code: &str) -> bool {
@@ -117,13 +117,13 @@ mod tests {
 
     /// The text of each range together with the source and kind.
     fn found(input: &str) -> Vec<(&str, String, Kind)> {
-        let formulas = find(input);
+        let snippets = find(input);
         assert!(
-            formulas
+            snippets
                 .windows(2)
                 .all(|w| w[0].range.end <= w[1].range.start)
         );
-        formulas
+        snippets
             .into_iter()
             .map(|f| (&input[f.range], f.source, f.kind))
             .collect()

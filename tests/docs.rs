@@ -10,8 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const NO_TYPST: &str = "does-not-exist";
 
-/// Number of formulas in the fixture, all of them different.
-const FORMULAS: usize = 12;
+/// Number of formulas and blocks in the fixture, all of them different.
+const SNIPPETS: usize = 14;
 
 /// Parts of the Typst sources that must not appear in the generated pages.
 const SOURCES: &[&str] = &[
@@ -27,6 +27,8 @@ const SOURCES: &[&str] = &[
     "a_1 * [b]",
     "cases(",
     "mat(1",
+    "#table(",
+    "#html.frame",
     "typst_render",
 ];
 
@@ -158,7 +160,7 @@ fn html_files(dir: &Path, files: &mut Vec<PathBuf>) {
 
 /// Checks the pages of the fixture. The source view in `target/doc/src` is left out.
 #[track_caller]
-fn assert_formulas_rendered(fixture: &Fixture) {
+fn assert_rendered(fixture: &Fixture) {
     let mut files = Vec::new();
     html_files(&fixture.dir.join("target/doc/doc_fixture"), &mut files);
     for file in files {
@@ -195,19 +197,30 @@ fn assert_formulas_rendered(fixture: &Fixture) {
         );
     }
 
+    let markup = fixture.page("fn.markup.html");
+    for html in [
+        "Markup</h2>",
+        "<li><strong>strong</strong> item</li>",
+        "<td>42</td>",
+        "first&#10;second",
+    ] {
+        assert!(markup.contains(html), "`{html}` not in:\n{markup}");
+    }
+    assert!(fixture.page("fn.graphics.html").contains("<svg"));
+
     let doctest = fixture.page("fn.doctest_example.html");
     assert!(doctest.contains("the value $x$ stays as written"));
     assert!(!doctest.contains("<math"));
 }
 
 #[test]
-fn renders_formulas_without_warnings() {
+fn renders_without_warnings() {
     let fixture = Fixture::new("render");
     let output = fixture.doc(None);
     assert_success(&output);
     assert!(!stderr(&output).contains("warning"), "{}", stderr(&output));
-    assert_formulas_rendered(&fixture);
-    assert_eq!(fixture.stored().len(), FORMULAS);
+    assert_rendered(&fixture);
+    assert_eq!(fixture.stored().len(), SNIPPETS);
     fixture.remove();
 }
 
@@ -216,7 +229,7 @@ fn uses_stored_files_without_typst() {
     let fixture = Fixture::new("stored");
     assert_success(&fixture.doc(None));
     let stored = fixture.stored();
-    assert_eq!(stored.len(), FORMULAS);
+    assert_eq!(stored.len(), SNIPPETS);
 
     assert_success(&fixture.cargo(&["clean", "--doc"], None));
     assert!(!fixture.dir.join("target/doc").exists());
@@ -226,7 +239,7 @@ fn uses_stored_files_without_typst() {
     let output = fixture.doc(Some(NO_TYPST));
     assert_success(&output);
     assert!(stderr(&output).contains("Documenting doc-fixture"));
-    assert_formulas_rendered(&fixture);
+    assert_rendered(&fixture);
     assert_eq!(fixture.stored(), stored);
     fixture.remove();
 }
@@ -250,7 +263,7 @@ fn reports_invalid_formula_at_its_line() {
         "/// Broken.\n",
         "///\n",
         "/// Before `$missing + 1$` after.\n",
-        "#[rustdoc_typst::typst_doc]\n",
+        "#[rustdoc_typst_html::typst_doc]\n",
         "pub fn broken() {}\n",
     ));
     let lib = fs::read_to_string(fixture.dir.join("src/lib.rs")).unwrap();
@@ -298,7 +311,7 @@ fn package_contains_ignored_stored_files() {
 
     assert_success(&fixture.doc(None));
     let stored = fixture.stored();
-    assert_eq!(stored.len(), FORMULAS);
+    assert_eq!(stored.len(), SNIPPETS);
 
     fs::write(fixture.dir.join(".gitignore"), "/target\n/typst-doc\n").unwrap();
     for args in [&["init", "--quiet"][..], &["add", "."]] {

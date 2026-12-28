@@ -7,6 +7,6 @@ description = "Test input for the integration tests"
 publish = false
 
 [dependencies]
-rustdoc-typst = { path = "../.." }
+rustdoc-typst-html = { path = "../.." }
 
 [workspace]

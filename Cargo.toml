@@ -1,14 +1,14 @@
 [package]
-name = "rustdoc-typst"
-description = "Write Typst math in Rust doc comments and get static MathML in rustdoc"
-version = "0.1.0"
+name = "rustdoc-typst-html"
+description = "Write Typst in Rust doc comments and get static HTML in rustdoc"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/yagcioe/rustdoc-typst"
+repository = "https://github.com/yagcioe/rustdoc-typst-html"
 readme = "README.md"
-keywords = ["typst", "rustdoc", "math", "mathml", "documentation"]
-categories = ["development-tools", "mathematics"]
+keywords = ["typst", "rustdoc", "documentation", "markup", "typesetting"]
+categories = ["development-tools", "text-processing", "mathematics"]
 include = [
     "/src",
     "/tests/data",

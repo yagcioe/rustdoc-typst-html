@@ -109,8 +109,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustdoc-typst"
-version = "0.1.0"
+name = "rustdoc-typst-html"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "pulldown-cmark",
