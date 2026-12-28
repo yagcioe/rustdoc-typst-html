@@ -11,11 +11,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const NO_TYPST: &str = "does-not-exist";
 
 /// Number of formulas in the fixture, all of them different.
-const FORMULAS: usize = 11;
+const FORMULAS: usize = 12;
 
 /// Parts of the Typst sources that must not appear in the generated pages.
 const SOURCES: &[&str] = &[
     "sum_(i=1)",
+    "product_(j=1)",
     "pi r^2",
     "in RR^+",
     "2 dot r",
@@ -181,6 +182,7 @@ fn assert_formulas_rendered(fixture: &Fixture) {
         ("struct.Circle.html", 3),
         ("enum.Shape.html", 1),
         ("series/fn.integral.html", 1),
+        ("explicit/index.html", 1),
         ("fn.exponential.html", 1),
         ("fn.table.html", 1),
         ("fn.markdown_characters.html", 1),

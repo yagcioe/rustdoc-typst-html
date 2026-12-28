@@ -1,7 +1,4 @@
-#![cfg_attr(
-    all(doc, not(doctest)),
-    doc = rustdoc_typst::typst!("Crate formula: `$sum_(i=1)^n i = (n(n+1))/2$`")
-)]
+#![doc = rustdoc_typst::typst!("Crate formula: `$sum_(i=1)^n i = (n(n+1))/2$`")]
 
 /// A circle with area `$A = pi r^2$`.
 #[rustdoc_typst::typst_doc]
@@ -31,6 +28,14 @@ pub mod series {
     pub fn integral() -> f64 {
         0.5
     }
+}
+
+/// Conditions written out by hand still work.
+pub mod explicit {
+    #![cfg_attr(
+        all(doc, not(doctest)),
+        doc = rustdoc_typst::typst!("Module formula: `$product_(j=1)^m j$`")
+    )]
 }
 
 /// The exponential series:

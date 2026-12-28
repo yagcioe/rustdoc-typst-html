@@ -68,17 +68,15 @@ An attribute macro cannot be applied to `//!` comments. Use the `typst!` macro,
 which takes a string of Markdown:
 
 ```rust,ignore
-#![cfg_attr(
-    all(doc, not(doctest)),
-    doc = rustdoc_typst::typst!("Areas are computed as `$A = pi r^2$`.")
-)]
+#![doc = rustdoc_typst::typst!("Areas are computed as `$A = pi r^2$`.")]
 ```
 
-The condition has to be written out here. `not(doctest)` is needed because `doc` is
-also set while doctests are collected; without it, `cargo test` would need Typst.
+It can be mixed with `//!` lines. Use a raw string (`r#"..."#`) if the text contains
+quotes or backslashes.
 
-Use a raw string (`r#"..."#`) if the text contains quotes or backslashes. The
-text in the macro appears only in documentation builds.
+Outside of documentation builds, the macro returns the text unchanged. It recognizes
+such builds by the name of the running program, `rustdoc`. If that ever fails, the
+formulas appear as source text.
 
 ## Stored results and docs.rs
 

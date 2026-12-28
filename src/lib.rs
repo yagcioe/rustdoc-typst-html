@@ -5,7 +5,8 @@ mod html;
 mod markdown;
 mod render;
 
-use std::path::PathBuf;
+use std::ffi::{OsStr, OsString};
+use std::path::{Path, PathBuf};
 
 use attrs::{Edit, EditError};
 use proc_macro::TokenStream;
@@ -63,9 +64,15 @@ pub fn __render(_args: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// Attribute macros cannot be applied to `//!` comments. Use this macro there instead:
 /// `#![doc = rustdoc_typst::typst!("Area: `$pi r^2$`")]`.
+///
+/// Like [`macro@typst_doc`], this only renders while rustdoc builds documentation. Other
+/// builds get the text unchanged.
 #[proc_macro]
 pub fn typst(input: TokenStream) -> TokenStream {
     let literal = syn::parse_macro_input!(input as syn::LitStr);
+    if !builds_docs(std::env::args_os()) {
+        return quote!(#literal).into();
+    }
     let mut text = literal.value();
     match edits(&text) {
         Ok(edits) => {
@@ -78,6 +85,26 @@ pub fn typst(input: TokenStream) -> TokenStream {
             .into_compile_error()
             .into(),
     }
+}
+
+/// Whether `args` are those of a rustdoc process that does not collect doctests.
+///
+/// `#[doc = ..]` only accepts a macro that expands to a literal, so `typst!` cannot leave the
+/// decision to a `cfg` as `typst_doc` does. Macros run in the process of the compiler.
+fn builds_docs(args: impl IntoIterator<Item = OsString>) -> bool {
+    let mut args = args.into_iter();
+    let is_rustdoc = args
+        .next()
+        .is_some_and(|program| Path::new(&program).file_stem() == Some("rustdoc".as_ref()));
+    is_rustdoc && !args.any(|arg| arg == "--test" || file_contains_test_flag(&arg))
+}
+
+/// Cargo passes long command lines as `@path`, a file with one argument per line.
+fn file_contains_test_flag(arg: &OsStr) -> bool {
+    arg.to_str()
+        .and_then(|arg| arg.strip_prefix('@'))
+        .and_then(|path| std::fs::read_to_string(path).ok())
+        .is_some_and(|args| args.lines().any(|arg| arg == "--test"))
 }
 
 /// The replacements that turn the formulas in `markdown` into HTML.
@@ -122,4 +149,36 @@ fn cache_dir() -> Result<PathBuf, String> {
     std::env::var_os("CARGO_MANIFEST_DIR")
         .map(|dir| PathBuf::from(dir).join("typst-doc"))
         .ok_or_else(|| "`CARGO_MANIFEST_DIR` is not set; build the docs with Cargo".to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn check(args: &[&str]) -> bool {
+        builds_docs(args.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn detects_documentation_builds() {
+        assert!(check(&["rustdoc", "--crate-name", "test"]));
+        assert!(check(&["/usr/bin/rustdoc"]));
+        #[cfg(windows)]
+        assert!(check(&[r"C:\bin\rustdoc.exe", "src\\lib.rs"]));
+        assert!(!check(&["rustdoc", "src/lib.rs", "--test"]));
+        assert!(!check(&["rustc", "--crate-name", "rustdoc"]));
+        assert!(!check(&["clippy-driver", "rustc"]));
+        assert!(!check(&["rust-analyzer-proc-macro-srv"]));
+        assert!(!check(&[]));
+    }
+
+    #[test]
+    fn detects_doctests_in_argument_files() {
+        let path = std::env::temp_dir().join(format!("rustdoc-typst-args-{}", std::process::id()));
+        std::fs::write(&path, "src/lib.rs\n--test\n").unwrap();
+        let arg = format!("@{}", path.display());
+        let builds_docs = check(&["rustdoc", &arg]);
+        std::fs::remove_file(path).unwrap();
+        assert!(!builds_docs);
+    }
 }
