@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/yagcioe/rustdoc-typst"
 readme = "README.md"
 keywords = ["typst", "rustdoc", "math", "mathml", "documentation"]
-categories = ["development-tools", "mathematics", "formular", "docs", "typst"]
+categories = ["development-tools", "mathematics"]
 include = [
     "/src",
     "/tests/data",
