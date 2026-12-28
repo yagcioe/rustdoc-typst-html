@@ -1,6 +1,4 @@
-//! Write [Typst](https://typst.app) math in doc comments and get static MathML in rustdoc.
-//!
-//! See the README for setup and publishing.
+#![doc = include_str!("../README.md")]
 
 mod attrs;
 mod html;
@@ -12,6 +10,11 @@ use std::path::PathBuf;
 use attrs::{Edit, EditError};
 use proc_macro::TokenStream;
 use quote::quote;
+
+/// rustdoc makes the children of a doc block scrollable, so formulas that are slightly taller
+/// than their line would get a vertical scroll bar.
+const STYLE: &str = ".docblock > :has(math) { overflow-y: hidden; padding-block: 0.2em; } \
+                     .typst-block { margin-bottom: 0.75em; }";
 
 /// Renders the Typst formulas in all doc comments of an item, including those on
 /// fields, variants, methods and the contents of inline modules.
@@ -79,12 +82,12 @@ fn edits(markdown: &str) -> Result<Vec<Edit>, EditError> {
             text: fragment.html,
         });
     }
-    if !styles.is_empty() {
+    if !edits.is_empty() {
         // rustdoc strips the common indentation of all lines, so new lines need it as well.
         let indent = " ".repeat(indentation(markdown));
         edits.push(Edit {
             range: markdown.len()..markdown.len(),
-            text: format!("\n\n{indent}<style>{}</style>", styles.join(" ")),
+            text: format!("\n\n{indent}<style>{STYLE} {}</style>", styles.join(" ")),
         });
     }
     Ok(edits)

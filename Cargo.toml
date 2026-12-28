@@ -8,8 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["typst", "rustdoc", "math", "mathml", "documentation"]
 categories = ["development-tools::procedural-macro-helpers", "visualization"]
-# `typst-doc/` is git-ignored but has to be part of the published crate.
-include = ["/src", "/typst-doc", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+include = ["/src", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
 
 [lib]
 proc-macro = true

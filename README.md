@@ -101,7 +101,7 @@ the crate needs:
 include = ["/src", "/typst-doc", "/README.md", "/LICENSE*"]
 ```
 
-Publish from a workflow such as `.github/workflows/release.yml`:
+Publish from a workflow, for example `.github/workflows/release.yml` in your repository:
 
 ```yaml
 name: Release
@@ -160,6 +160,7 @@ TYPST=/opt/typst/bin/typst cargo doc
 - Typst's HTML export is experimental and its output can change.
 - Stored files are reused after a Typst update. To render everything again,
   delete `typst-doc/`, run `cargo clean --doc` and rebuild.
+- The same applies if a formula imports another file and only that file changes.
 - Cargo does not watch `typst-doc/`. After deleting it, `cargo clean --doc` is
   needed for the same reason.
 
