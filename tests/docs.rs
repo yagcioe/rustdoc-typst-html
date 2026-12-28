@@ -1,6 +1,6 @@
 //! Builds the documentation of `tests/fixture` with Cargo.
 //!
-//! All tests except the two that run without Typst need the installed `typst`.
+//! All tests except those that run without Typst need the installed `typst`.
 
 use std::env;
 use std::fs;
@@ -263,7 +263,7 @@ fn reports_invalid_formula_at_its_line() {
         "/// Broken.\n",
         "///\n",
         "/// Before `$nichtda + 1$` after.\n",
-        "#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]\n",
+        "#[rustdoc_typst::typst_doc]\n",
         "pub fn broken() {}\n",
     ));
     let lib = fs::read_to_string(fixture.dir.join("src/lib.rs")).unwrap();
@@ -289,6 +289,14 @@ fn doctests_do_not_need_typst() {
     let output = fixture.cargo(&["test", "--doc"], Some(NO_TYPST));
     assert_success(&output);
     assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    assert!(fixture.stored().is_empty());
+    fixture.remove();
+}
+
+#[test]
+fn builds_do_not_need_typst() {
+    let fixture = Fixture::new("build");
+    assert_success(&fixture.cargo(&["build"], Some(NO_TYPST)));
     assert!(fixture.stored().is_empty());
     fixture.remove();
 }

@@ -21,6 +21,9 @@ const STYLE: &str = ".docblock > :has(math) { overflow-y: hidden; padding-block:
 ///
 /// Inline formulas are written as `` `$...$` ``, blocks as code blocks with the
 /// language `typst_render`.
+///
+/// Formulas are only rendered while rustdoc builds documentation. Other builds, including
+/// doctests, get the item unchanged and do not need Typst.
 #[proc_macro_attribute]
 pub fn typst_doc(args: TokenStream, item: TokenStream) -> TokenStream {
     let item = proc_macro2::TokenStream::from(item);
@@ -32,6 +35,20 @@ pub fn typst_doc(args: TokenStream, item: TokenStream) -> TokenStream {
         .into_compile_error();
         return quote!(#error #item).into();
     }
+    // A macro cannot see the `cfg` of the crate that uses it, but the compiler can. rustdoc
+    // also sets `doc` when it collects doctests.
+    quote! {
+        #[cfg_attr(all(doc, not(doctest)), ::rustdoc_typst::__render)]
+        #item
+    }
+    .into()
+}
+
+/// Implementation detail of [`macro@typst_doc`].
+#[doc(hidden)]
+#[proc_macro_attribute]
+pub fn __render(_args: TokenStream, item: TokenStream) -> TokenStream {
+    let item = proc_macro2::TokenStream::from(item);
     match attrs::rewrite(item.clone(), &mut edits) {
         Ok(tokens) => tokens.into(),
         Err(error) => {

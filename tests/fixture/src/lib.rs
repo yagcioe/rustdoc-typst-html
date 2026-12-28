@@ -4,13 +4,13 @@
 )]
 
 /// A circle with area `$A = pi r^2$`.
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub struct Circle {
     /// The radius `$r in RR^+$`.
     pub radius: f64,
 }
 
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 impl Circle {
     /// The diameter `$2 dot r$`.
     pub fn diameter(&self) -> f64 {
@@ -19,13 +19,13 @@ impl Circle {
 }
 
 /// Shapes.
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub enum Shape {
     /// Angles `$alpha + beta_1$`.
     Triangle,
 }
 
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub mod series {
     /// Computes `$integral_0^1 x dif x$`.
     pub fn integral() -> f64 {
@@ -39,17 +39,17 @@ pub mod series {
 /// $ f(x) = sum_(k=0)^oo
 ///     x^k / k! $
 /// ```
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub fn exponential() {}
 
 /// | Name | Formula |
 /// |------|---------|
 /// | Hypotenuse | `$sqrt(a^2 + b^2)$` |
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub fn table() {}
 
 /// Characters with a meaning in Markdown: `$a_1 * [b] * c_2$`.
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub fn markdown_characters() {}
 
 /// ```typst_render
@@ -59,7 +59,7 @@ pub fn markdown_characters() {}
 /// ```typst_render
 /// $ M = mat(1, 2; 3, 4) $
 /// ```
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+#[rustdoc_typst::typst_doc]
 pub fn cases_and_matrix() {}
 
 /// An ordinary doctest is not changed.

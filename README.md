@@ -5,12 +5,14 @@ documentation is built, each formula is replaced by static MathML. The generated
 pages need no JavaScript.
 
 ````rust
+use rustdoc_typst::typst_doc;
+
+#[typst_doc]
 /// The area of a circle is `$A = pi r^2$`.
 ///
 /// ```typst_render
 /// $ A = integral_0^r 2 pi x dif x $
 /// ```
-#[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
 pub fn circle_area(r: f64) -> f64 {
     std::f64::consts::PI * r * r
 }
@@ -33,7 +35,7 @@ pub fn circle_area(r: f64) -> f64 {
 3. Put this attribute above the doc comment of each item that contains formulas:
 
    ```rust,ignore
-   #[cfg_attr(all(doc, not(doctest)), rustdoc_typst::typst_doc)]
+   #[rustdoc_typst::typst_doc]
    ```
 
 4. Run `cargo doc`.
@@ -42,9 +44,9 @@ The attribute covers the item and everything inside it: fields, variants, method
 and the contents of an inline module. It does not reach other items, so a struct
 and its `impl` block each need their own.
 
-`cfg(doc)` limits the macro to documentation builds. `not(doctest)` is needed
-because `cfg(doc)` is also active while doctests are collected; without it,
-`cargo test` would require Typst.
+The macro only renders formulas while documentation is built. `cargo build` and
+`cargo test`, including doctests, do not need Typst. The dependency must keep the
+name `rustdoc-typst`; renaming it in `Cargo.toml` does not work.
 
 ## Syntax
 
@@ -71,6 +73,9 @@ which takes a string of Markdown:
     doc = rustdoc_typst::typst!("Areas are computed as `$A = pi r^2$`.")
 )]
 ```
+
+The condition has to be written out here. `not(doctest)` is needed because `doc` is
+also set while doctests are collected; without it, `cargo test` would need Typst.
 
 Use a raw string (`r#"..."#`) if the text contains quotes or backslashes. The
 text in the macro appears only in documentation builds.
